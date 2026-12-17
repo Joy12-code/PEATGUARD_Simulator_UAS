@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Simulator sederhana peringatan dini risiko kebakaran lahan gambut Sabangau.">
+  <title>PEATGUARD — Simulator Risiko Gambut</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">P</span><div><strong>PEATGUARD</strong><small>PEAT FIRE EARLY WARNING SIMULATOR</small></div></div>
+  <span class="tag">SIMULATOR • UAS SIK</span>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <p class="eyebrow">SISTEM INFORMASI KEHUTANAN</p>
+      <h1>Simulasikan risiko,<br><em>siapkan tindakan.</em></h1>
+      <p class="intro">Ubah kondisi muka air tanah, kelembapan, dan curah hujan untuk melihat bagaimana tingkat risiko kebakaran gambut berubah.</p>
+    </div>
+    <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="hill hill1"></div><div class="hill hill2"></div><div class="water"></div><span>PEATLAND<br>MONITORING</span></div>
+  </section>
+
+  <section class="status-grid">
+    <article class="status-card"><span class="muted">STATUS DATA TERAKHIR</span><strong id="latestDay">Hari —</strong><small id="latestDate">Dataset Sabangau • 192 pengamatan</small></article>
+    <article class="status-card risk-card"><span class="muted">RISIKO BERDASARKAN DATA</span><strong id="latestRisk">—</strong><small id="latestRiskNote">Memuat data...</small></article>
+    <article class="status-card"><span class="muted">AMBANG MUKA AIR KRITIS</span><strong>−0,4 m</strong><small>Acuan PP No. 57 Tahun 2016</small></article>
+  </section>
+
+  <section class="section-heading">
+    <div><p class="eyebrow">01 / SIMULATOR</p><h2>Bagaimana jika kondisinya berubah?</h2><p class="muted">Geser nilai di bawah. Hasil klasifikasi akan diperbarui langsung.</p></div>
+    <button id="resetBtn" class="button button-ghost" type="button">Reset nilai</button>
+  </section>
+  <section class="simulator">
+    <div class="controls panel">
+      <div class="control-head"><label for="wt">Muka air tanah (WT)</label><output id="wtOut">−0,80 m</output></div>
+      <input id="wt" type="range" min="-1.10" max="-0.20" step="0.01" value="-0.80">
+      <div class="range-labels"><span>−1,10 m • lebih dalam</span><span>−0,20 m • lebih dangkal</span></div>
+      <div class="control-head"><label for="sm">Kelembapan tanah (SM)</label><output id="smOut">45%</output></div>
+      <input id="sm" type="range" min="10" max="65" step="1" value="45">
+      <div class="range-labels"><span>10% • kering</span><span>65% • basah</span></div>
+      <div class="control-head"><label for="rain">Curah hujan (Rf)</label><output id="rainOut">0,010</output></div>
+      <input id="rain" type="range" min="0" max="0.15" step="0.001" value="0.010">
+      <div class="range-labels"><span>0</span><span>0,150</span></div>
+      <p class="hint">Catatan: skala dan satuan curah hujan mengikuti nilai pada dataset, tidak dikonversi ke mm.</p>
+    </div>
+    <div class="result panel">
+      <span class="muted">HASIL SIMULASI SAAT INI</span>
+      <div id="riskBadge" class="risk-badge moderate">SEDANG</div>
+      <div class="score-line"><strong id="riskScore">3</strong><span>/ 6+ poin risiko</span></div>
+      <p id="riskExplanation">Penjelasan klasifikasi akan muncul di sini.</p>
+      <div class="meter"><span id="meterFill"></span></div>
+      <h3>Rekomendasi tindakan</h3>
+      <p id="actionText" class="action">—</p>
+      <p class="hint">Hasil merupakan simulasi berdasarkan aturan sederhana yang dijelaskan pada bagian metodologi, bukan peringatan resmi.</p>
+    </div>
+  </section>
+
+  <section class="section-heading">
+    <div><p class="eyebrow">02 / KONDISI DATA</p><h2>Ringkasan pengamatan Sabangau</h2><p class="muted">192 baris pengamatan; titik kosong ditandai dan dapat diperiksa pada tabel.</p></div>
+  </section>
+  <section class="stats-grid" id="statsGrid"></section>
+  <section class="panel chart-panel">
+    <div class="panel-title"><div><h3>Deret waktu variabel sensor</h3><p class="muted">Nilai asli dan hasil imputasi interpolasi linear.</p></div><select id="variableSelect" aria-label="Pilih variabel"><option value="Water Table">Muka air tanah</option><option value="Soil Moisture">Kelembapan tanah</option><option value="Rainfall">Curah hujan</option><option value="Temperature">Suhu</option></select></div>
+    <canvas id="timeChart" height="270" aria-label="Grafik deret waktu"></canvas>
+    <div class="legend"><span><i class="dot original"></i> Data asli</span><span><i class="dot imputed"></i> Hasil imputasi</span><span><i class="dot missing"></i> Data hilang</span></div>
+  </section>
+
+  <section class="section-heading">
+    <div><p class="eyebrow">03 / IMPUTASI & EVALUASI</p><h2>Perbandingan metode</h2><p class="muted">Metode kedua: rata-rata bergerak dengan jendela 5 pengamatan.</p></div>
+  </section>
+  <section class="panel table-panel">
+    <div class="panel-title"><div><h3>Evaluasi imputasi</h3><p class="muted">Uji validasi: sekitar 10% nilai yang tersedia disembunyikan secara acak (acak-terkendali/seed tetap).</p></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Variabel</th><th>Metode</th><th>RMSE</th><th>MAPE</th></tr></thead><tbody id="evaluationBody"></tbody></table></div>
+    <p class="hint">MAPE tidak dihitung untuk variabel dengan nilai aktual nol atau sangat dekat nol; RMSE tetap ditampilkan. Hasil evaluasi dihitung di browser dari dataset yang disertakan.</p>
+  </section>
+
+  <section class="section-heading">
+    <div><p class="eyebrow">04 / PROYEKSI</p><h2>Proyeksi muka air tanah · 4 langkah</h2><p class="muted">Regresi linear sederhana berdasarkan 20 nilai terakhir yang tersedia setelah imputasi.</p></div>
+  </section>
+  <section class="panel forecast-panel"><div id="forecastCards" class="forecast-grid"></div><p class="hint">Proyeksi ini merupakan ekstrapolasi sederhana, bukan keluaran ARIMA, LSTM, atau GRU.</p></section>
+
+  <section class="section-heading">
+    <div><p class="eyebrow">05 / DATA MENTAH</p><h2>Tabel pengamatan</h2><p class="muted">Tanda “—” menunjukkan nilai kosong pada file sumber.</p></div>
+    <input id="tableSearch" class="search" type="search" placeholder="Cari nomor hari..." aria-label="Cari nomor hari">
+  </section>
+  <section class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>Hari</th><th>Suhu</th><th>Muka air tanah</th><th>Kelembapan</th><th>Curah hujan</th></tr></thead><tbody id="dataBody"></tbody></table></div><div class="table-foot" id="tableCount"></div></section>
+
+  <section class="section-heading"><div><p class="eyebrow">06 / METODOLOGI</p><h2>Metodologi & keterbatasan</h2></div></section>
+  <section class="panel methodology">
+    <h3>Sumber dan pengolahan data</h3>
+    <p>Aplikasi PEATGUARD menggunakan berkas <strong>sabangau_sample.csv</strong> yang diberikan untuk tugas UAS, berisi 192 pengamatan harian lahan gambut Sabangau, Kalimantan Tengah. Variabel yang dianalisis meliputi suhu (Temperature), muka air tanah (Water Table/WT), kelembapan tanah (Soil Moisture/SM), dan curah hujan (Rainfall/Rf). Nilai kosong dipertahankan sebagai data hilang pada tampilan data asli, kemudian ditangani pada tahap imputasi.</p>
+    <h3>Metode imputasi dan evaluasi</h3>
+    <p>Metode pertama adalah interpolasi linear: nilai kosong di antara dua pengamatan diketahui diperkirakan berdasarkan garis lurus yang menghubungkan kedua nilai tersebut. Metode kedua adalah rata-rata bergerak dengan jendela lima pengamatan; nilai kosong diperkirakan dari nilai valid di sekitar posisi tersebut. Evaluasi dilakukan dengan menyembunyikan secara acak sekitar 10% nilai yang awalnya tersedia, mengisi kembali nilai tersebut, lalu menghitung RMSE dan MAPE. Nilai MAPE diabaikan pada aktual nol atau mendekati nol karena pembagian dapat menghasilkan nilai tidak bermakna.</p>
+    <h3>Proyeksi dan aturan risiko</h3>
+    <p>Proyeksi WT untuk empat langkah ke depan menggunakan regresi linear sederhana pada 20 pengamatan terakhir setelah imputasi. Klasifikasi risiko merupakan aturan operasional buatan untuk demonstrasi: WT ≤ −0,4 m menambah 2 poin; WT ≤ −0,6 m dan ≤ −0,8 m masing-masing menambah 1 poin; SM ≤ 40% dan ≤ 25% masing-masing menambah 1 poin; Rf ≤ 0,01 dan ≤ 0,002 masing-masing menambah 1 poin. Skor 0–1 dikategorikan Rendah, 2–3 Sedang, 4–5 Tinggi, dan ≥6 Ekstrem. Ambang muka air kritis −0,4 m mengacu pada PP No. 57 Tahun 2016 sebagaimana disebut dalam soal.</p>
+    <h3>Keterbatasan dan peringatan</h3>
+    <p>Dataset contoh ini tidak menyediakan informasi koordinat titik pengamatan dan tidak menjamin seluruh kondisi lapangan terwakili. Interpolasi dan rata-rata bergerak dapat menghaluskan perubahan mendadak, sedangkan regresi linear mengasumsikan kecenderungan lokal berlanjut pada empat langkah berikutnya. Aturan risiko bukan model PFVI lengkap dan belum dikalibrasi menggunakan data kejadian kebakaran atau validasi lapangan. Skala curah hujan mengikuti nilai dalam CSV dan tidak ditafsirkan sebagai satuan mm karena metadata satuannya tidak tersedia pada berkas. Oleh karena itu, PEATGUARD hanya prototipe pembelajaran untuk membantu memahami data sensor. Aplikasi ini <strong>bukan alat peringatan dini resmi</strong> dan hasilnya tidak boleh menjadi satu-satunya dasar keputusan operasional. Keputusan lapangan harus mempertimbangkan verifikasi petugas, kondisi cuaca, peta gambut, dan prosedur instansi berwenang.</p>
+    <h3>Referensi</h3>
+    <ul>
+      <li>Mahdiyasa et al. (2025). <em>Ecological Informatics</em>. DOI: 10.1016/j.ecoinf.2025.103532.</li>
+      <li>Taufik et al. (2022). <em>Agricultural and Forest Meteorology</em>.</li>
+      <li>Syam’ani (2025). <em>Pemrosesan Citra Penginderaan Jauh Berbasis Python dan Google Earth Engine, Vol. 1: Fundamentals</em>. ULM Press.</li>
+      <li>PP No. 57 Tahun 2016, sebagaimana dirujuk dalam soal UAS.</li>
+      <li>Dataset pengamatan harian lahan gambut Sabangau: sabangau_sample.csv (berkas yang diberikan untuk UAS).</li>
+    </ul>
+  </section>
+</main>
+<footer><strong>PEATGUARD</strong><span>Prototipe akademik • Sistem Informasi Kehutanan</span></footer>
+<script src="app.js"></script>
+</body>
+</html>
