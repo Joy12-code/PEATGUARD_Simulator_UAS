@@ -15,7 +15,19 @@ Fitur Aplikasi
 * W5 – Simulasi Risiko: Mengklasifikasikan risiko ke dalam empat kelas dan memberikan rekomendasi tindakan berdasarkan hasil simulasi.
 * W6 – Informasi: Menampilkan metodologi, asumsi, keterbatasan, dan pernyataan bahwa aplikasi bukan alat peringatan dini resmi.
 
-Hasil Evaluasi Metode Imputasi
+* Tampilan Aplikasi
+
+* **Tampilan Aplikasi**
+  1. **Halaman Utama**
+     ![Halaman Utama](Screenshots/Halaman%20utama.png)
+  2. **Simulasi Risiko**
+     ![Simulasi Risiko](Screenshots/simulasi%20Resiko.png)
+  3. **Grafik dan Data Pengamatan**
+     ![Grafik dan Data Pengamatan](Screenshots/Grafik.png)
+  4. **Evaluasi dan Prediksi**
+     ![Evaluasi dan Prediksi](Screenshots/Evaluasi.png)
+```[cite: 1]
+
 
 Evaluasi dilakukan dengan membandingkan dua metode, yaitu Linear Interpolation dan Moving Average (jendela 5). Penilaian menggunakan Root Mean Square Error (RMSE) dan Mean Absolute Percentage Error (MAPE).
 
